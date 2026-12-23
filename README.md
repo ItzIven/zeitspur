@@ -14,6 +14,6 @@ Das ganze Spiel steckt in `index.html`. Es braucht keinen Server und kein Konto,
 
 Zeitspur ist ein privates, unabhängiges Projekt und steht in keiner Verbindung zu Spotify.
 
-Spotify-Kennungen der Songs: ListenBrainz und Wikidata. Erscheinungsjahre teilweise mit MusicBrainz abgeglichen.
+Spotify-Kennungen der Songs: ListenBrainz und Wikidata. Erscheinungsjahre abgeglichen mit Wikipedia, Wikidata und MusicBrainz.
 
 Verwendet: Schriften Bowlby One und Figtree (SIL Open Font License 1.1), qrcode-generator von Kazuhiko Arase (MIT).

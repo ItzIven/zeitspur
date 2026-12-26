@@ -4644,13 +4644,13 @@ const setup=()=>`<main class="set"><section class="hero"><h1>Zeitspur</h1><p>Son
 <h2>Karten bis zum Sieg</h2><div class="step"><button data-do="goal" data-i="-1" aria-label="Weniger Karten" ${S.goal<6?'disabled':''}>−</button><span class="y">${S.goal}</span><button data-do="goal" data-i="1" aria-label="Mehr Karten" ${S.goal>19?'disabled':''}>+</button><span>Startkarte zählt mit</span></div>
 <div class="two"><div><h2>Vetos zum Start</h2>${chips('v0',{0:'0',1:'1',2:'2'},v=>S.v0===+v)}</div><div><h2>Zeit fürs Veto</h2>${chips('timer',{15:'15 s',30:'30 s',0:'Ohne'},v=>S.timer===+v)}</div></div>
 <button class="go" data-do="start" ${pool().length<S.goal*3?'disabled':''}>Spiel starten</button>
-<details><summary>Spielregeln</summary><p>Die Gegenseite scannt den Code. Der Song öffnet sich direkt in Spotify und startet meist von selbst, sonst auf Play tippen. Die Seite am Zug tippt auf eine Lücke in ihrer Zeitleiste und legt ab. Titel und Interpret darf sie laut nennen.</p><p>Liegt die Karte richtig, bleibt sie. Waren auch Titel und Interpret richtig, gibt es ein Veto dazu, höchstens fünf auf Vorrat. Liegt sie falsch, ist sie weg.</p><p>Vor dem Aufdecken kann die Gegenseite ein Veto auf eine andere Lücke setzen. War die Karte falsch gelegt und das Veto richtig, wandert sie zur Gegenseite. Es zählt das Jahr der ersten Veröffentlichung.</p><p>In einer Edition kommen nur Songs aus diesem Genre. Schlager gibt es fast nur dort, im klassischen Spiel sind bloß zehn Evergreens dabei.</p></details>
+<details><summary>Spielregeln</summary><p>Die Gegenseite scannt den Code. Der Song öffnet sich direkt in Spotify und startet meist von selbst, sonst auf Play tippen. Dann läuft jede Runde so:</p><ol><li>Die Seite am Zug tippt auf eine Lücke in ihrer Zeitleiste und legt die Karte ab.</li><li>Die Gegenseite kann ein Veto auf eine andere Lücke setzen.</li><li>Erst danach nennt die Seite am Zug Titel und Interpret, und die Gegenseite bestätigt, ob beides stimmt.</li><li>Das Tablet deckt das Jahr auf.</li></ol><p>Liegt die Karte richtig, bleibt sie. Waren auch Titel und Interpret richtig, gibt es ein Veto dazu, höchstens fünf auf Vorrat. Liegt sie falsch, ist sie weg. War das Veto richtig, wandert sie zur Gegenseite. Es zählt das Jahr der ersten Veröffentlichung.</p><p>In einer Edition kommen nur Songs aus diesem Genre. Schlager gibt es fast nur dort, im klassischen Spiel sind bloß zehn Evergreens dabei.</p></details>
 <details><summary>Eigene Songs</summary><label for="own">Eine Zeile pro Song: Titel; Interpret; Jahr; Spotify-Link (Link darf fehlen)</label><textarea id="own" rows="5">${esc(S.own)}</textarea></details>
 <details><summary>Schon gespielte Songs</summary><p>${seen.length} Songs sind als gespielt gemerkt und kommen vorerst nicht wieder.</p><button data-do="forget">Merkliste leeren</button></details></section></main>`;
 function side(i){
   const p=S.p[i],me=i===S.turn,st=S.st;let say='',btn='',ln=line(p.c);
   if(st==='play')if(me){say='Hör zu und wähle die Lücke für den Song.';btn=`<button class="go" data-do="lay" ${S.g==null?'disabled':''}>Karte ablegen</button>`;ln=line(p.c,{sel:S.g})}else say='Code scannen, der Song öffnet sich in Spotify. Titel nicht verraten.';
-  if(st==='judge')if(me)say='Karte liegt. Die Gegenseite prüft Titel und Interpret.';else{say='Wurden Titel und Interpret richtig genannt?';btn='<button class="go" data-do="yes">Ja, beides</button><button data-do="no">Nein</button>'}
+  if(st==='judge')if(me)say=(S.vg!=null?'Veto eingelegt! ':'')+'Nenne jetzt Titel und Interpret, wenn du sie weißt.';else{say=(S.vg!=null?'Dein Veto liegt. ':'')+'Wurden Titel und Interpret richtig genannt?';btn='<button class="go" data-do="yes">Ja, beides</button><button data-do="no">Nein</button>'}
   if(st==='veto')if(me)say=`${esc(opp().n)} überlegt, ob die Karte falsch liegt.`;else{say=`So liegt die Karte bei ${esc(act().n)}. Andere Lücke wählen?`;btn=`<button class="go" data-do="veto" ${S.vg==null?'disabled':''}>Veto einlegen</button><button data-do="pass">Kein Veto</button>`;ln=line(act().c,{sel:S.vg,old:S.g})}
   if(st==='show'||st==='end')say=S.msg[i];
   return `<section class="side ${i?'b':'a'}"><div class="bar"><h2>${esc(p.n)}</h2><span class="cnt">${p.c.length} von ${S.goal}</span><span class="veto" aria-label="${p.v} Vetos">${p.v?'Veto '+'<i></i>'.repeat(p.v):'Kein Veto'}</span><p class="say">${say}</p>${btn}</div>${ln}</section>`;
@@ -4683,13 +4683,13 @@ const D={
 bl(d){const v=+d.v;S.bl=S.bl.includes(v)?S.bl.filter(x=>x!==v):S.bl.concat(v)},allbl(){S.bl=S.bl.length===8?[]:Object.keys(BL).map(Number)},
 opt(d){S[d.k]=d.k==='v0'||d.k==='timer'?+d.v:d.v},goal(d){S.goal=Math.min(20,Math.max(5,S.goal+ +d.i))},forget(){seen=[];store(SEEN,seen)},
 start(){if(pool().length<S.goal*3)return;S.used=[];S.p=[0,1].map(i=>({n:S.names[i].trim()||['Orange','Türkis'][i],c:[],v:S.v0}));S.p.forEach(p=>p.c.push(pick()));S.turn=Math.random()<.5?0:1;deal()},
-gap(d){S[S.st==='veto'?'vg':'g']=+d.i},lay(){if(S.g==null)return;snap();S.st='judge'},
+gap(d){S[S.st==='veto'?'vg':'g']=+d.i},lay(){if(S.g==null)return;snap();S.vg=null;if(opp().v>0){S.left=S.timer;S.st='veto'}else S.st='judge'},
 yes(){judge(true)},no(){judge(false)},
-veto(){if(S.vg!=null)reveal()},pass(){S.vg=null;reveal()},swap(){deal()},undo(){if(S.u)S=JSON.parse(S.u)},
+veto(){if(S.vg!=null)S.st='judge'},pass(){S.vg=null;S.st='judge'},swap(){deal()},undo(){if(S.u)S=JSON.parse(S.u)},
 void(){S=JSON.parse(S.u);deal()},next(){S.turn=1-S.turn;deal()},again(){D.start()},
 quit(){if(!armed){armed=true;return}S.st='set'}
 };
-function judge(ok){const u=S.u;S.ok=ok;S.u=u;if(opp().v>0){S.left=S.timer;S.vg=null;S.st='veto'}else reveal()}
+function judge(ok){S.ok=ok;reveal()}
 function go(k,d={}){if(k!=='quit')armed=false;D[k](d);if(k==='quit'&&S.st==='set')armed=false;render()}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b&&!b.disabled)go(b.dataset.do,b.dataset)});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='own'){S.own=t.value;document.getElementById('cnt').textContent=count()}else if(t.id==='n0'||t.id==='n1')S.names[+t.id[1]]=t.value;store(KEY,S)});
